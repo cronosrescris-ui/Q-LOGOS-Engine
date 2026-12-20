@@ -1,0 +1,43 @@
+name: Verify
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify presentation and Devpost link
+        run: |
+          test -s README.md
+          grep -q "devpost.com/cristianpopescu1" README.md || grep -q "devpost.com/cristianpopescu1" PREZENTARE.md
+      - name: Verify Python syntax and HTML parses
+        run: |
+          python3 - <<'PY'
+          import pathlib, sys
+          from html.parser import HTMLParser
+          py = [f for f in sorted(pathlib.Path('.').rglob('*.py')) if '__pycache__' not in f.parts]
+          failed = []
+          for f in py:
+              try:
+                  compile(f.read_text(encoding='utf-8', errors='replace'), str(f), 'exec')
+              except SyntaxError as e:
+                  failed.append(f'{f}: {e}')
+          html = sorted(pathlib.Path('.').rglob('*.html'))
+          for f in html:
+              p = HTMLParser()
+              p.feed(f.read_text(encoding='utf-8', errors='replace'))
+              p.close()
+          print(f'Checked {len(py)} Python and {len(html)} HTML files')
+          if failed:
+              print(chr(10).join(failed))
+              sys.exit(1)
+          PY
+      - name: Verify JavaScript syntax
+        run: |
+          status=0
+          for f in $(find . -name '*.js' -not -path './node_modules/*'); do echo "$f"; node --check "$f" || status=1; done
+          exit $status
