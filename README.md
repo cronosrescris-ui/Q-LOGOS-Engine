@@ -7,15 +7,15 @@
 
 ## Descriere completă
 
-Q-LOGOS Engine, din constelația Logos Dual: motor în Python (`Q-LOGOS Engine.py`), cu prezentare HTML (`index.html`). Conținutul existent este păstrat integral, fără ștergeri.
+Q-LOGOS Engine, din constelația Logos Dual: motor JavaScript (`q-logos-core-engine.js`) cu interfață HTML (`engine.html`). Conținutul existent este păstrat integral, fără ștergeri.
 
 ## Rulare
 
-```bash
-python3 "Q-LOGOS Engine.py"
-```
+Deschideți `engine.html` într-un browser sau serviți folderul local:
 
-Sau deschideți `index.html` într-un browser.
+```bash
+python3 -m http.server 8000
+```
 
 ## Verificare
 
